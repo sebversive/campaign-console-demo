@@ -1,0 +1,1024 @@
+@import "tailwindcss";
+
+/*
+  ===========================================================================
+  Design-token architecture (single source of truth).
+
+  The raw tokens are defined once on :root below, grouped into scales: a depth
+  scale for backgrounds, a hairline scale for borders, a text scale, the accent
+  system, the series palette, elevation shadows, radii, and motion. Everything
+  else in the app consumes these tokens and never a raw color.
+
+  The @theme block does not redeclare any value; it only maps Tailwind color,
+  radius, and shadow utilities onto the raw tokens via var(), so utility classes
+  (bg-surface-1, text-ink, border-line-1, shadow-2, rounded-card, ...) resolve
+  straight through to the scale. Charts render to canvas and cannot read CSS
+  variables, so chartTheme.ts holds a JS mirror of these same values; it is the
+  one place the literals are intentionally duplicated, and it stays in sync with
+  the scale here.
+  ===========================================================================
+*/
+:root {
+  color-scheme: dark;
+
+  /* DEPTH SCALE (backgrounds, darkest to lightest). */
+  --void: #0B0C0E;        /* page edges, deepest wells */
+  --bg: #101114;          /* page background */
+  --surface-0: #15171B;   /* recessed panels */
+  --surface-1: #1A1D22;   /* default cards */
+  --surface-2: #21252B;   /* raised elements, controls, table headers */
+  --surface-3: #282D34;   /* highest elevation: menus, tooltips, popovers */
+
+  /* HAIRLINE SCALE. */
+  --line-0: rgba(255, 255, 255, 0.05);
+  --line-1: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --line-focus: rgba(124, 155, 255, 0.55);
+
+  /* TEXT SCALE. */
+  --text-0: #F2F3F5;      /* display numerals */
+  --text-1: #DDE0E4;      /* primary */
+  --text-2: #9CA3AE;      /* secondary */
+  --text-3: #6B7280;      /* labels, captions */
+  --text-4: #4B5058;      /* disabled, watermark */
+
+  /* ACCENT SYSTEM. */
+  --accent: #E5484D;
+  --accent-soft: rgba(229, 72, 77, 0.12);
+  --accent-glow: rgba(229, 72, 77, 0.35);
+  --good: #46C68F;
+  --good-soft: rgba(70, 198, 143, 0.12);
+  --warn: #F5A524;
+  --warn-soft: rgba(245, 165, 36, 0.12);
+
+  /* SERIES PALETTE (luminous, desaturated). */
+  --s1: #7C9BFF;
+  --s2: #56D2C3;
+  --s3: #E8A15C;
+  --s4: #C792EA;
+  --s5: #7ECB7B;
+  --s6: #98A2B3;
+
+  /*
+    ELEVATION SHADOWS (dark-correct, subtle) live in the @theme block below so
+    Tailwind emits both the shadow-1/2/3 utilities and the matching CSS vars from
+    a single declaration. They are documented as part of this scale.
+  */
+
+  /* RADII. */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* MOTION. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 350ms;
+
+  /* Auxiliary interaction wash, outside the numbered scales: the faint lift under
+     a hovered nav item or table row. */
+  --hover: rgba(255, 255, 255, 0.03);
+
+  /* Instrument rail width. Referenced by both the sidebar and the content offset
+     so a future collapse toggle only has to flip this one value. */
+  --rail-w: 232px;
+}
+
+/*
+  Tailwind utility surface for the tokens. Every entry is a var() reference, so
+  there is a single source of truth on :root above.
+*/
+@theme {
+  /* Backgrounds. */
+  --color-void: var(--void);
+  --color-bg: var(--bg);
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-sidebar: var(--void);
+  --color-hover: var(--hover);
+
+  /* Hairlines. */
+  --color-line-0: var(--line-0);
+  --color-line-1: var(--line-1);
+  --color-line-2: var(--line-2);
+
+  /* Text tiers (hi = display numerals, dim = disabled/watermark). */
+  --color-hi: var(--text-0);
+  --color-ink: var(--text-1);
+  --color-muted: var(--text-2);
+  --color-faint: var(--text-3);
+  --color-dim: var(--text-4);
+
+  /* Accent system. */
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-glow: var(--accent-glow);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+
+  /* Series palette. */
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --color-s4: var(--s4);
+  --color-s5: var(--s5);
+  --color-s6: var(--s6);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /*
+    Consolidated type scale. The whole dashboard resolves to eight sizes total:
+    the six Tailwind steps below plus 12.5px (KPI delta) and 10.5px (eyebrow and
+    axis), which are carried by the .u-delta and .u-eyebrow utilities. Roles map
+    as: display = KPI/stat/donut numerals, xl = page title and large numerals,
+    lg = card titles, base = body/supporting, sm = table numerics and controls,
+    xs = captions/tooltips/pills. The .u-* typographic utilities below compose
+    size with weight, tracking, and color for each role.
+  */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 13.5px;
+  --text-base--line-height: 21px;
+  --text-lg: 16.5px;
+  --text-lg--line-height: 22px;
+  --text-xl: 24px;
+  --text-xl--line-height: 28px;
+  --text-display: 34px;
+  --text-display--line-height: 36px;
+
+  /* Card radius uses the large radius token. Small controls keep Tailwind's own
+     rounded-sm/md/lg/full scale, which aligns numerically with --r-sm/md and
+     --r-pill; the raw --r-* tokens are consumed directly where a control sets an
+     explicit radius. */
+  --radius-card: var(--r-lg);
+
+  /* ELEVATION SHADOWS (dark-correct, subtle). Declared here so the shadow-1/2/3
+     utilities exist and the values are emitted as CSS vars in one place. Shadow 2
+     and 3 bake in the top-edge light (inset 0 1px 0 rgba white) that gives cards a
+     machined lit lip. */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-3: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html,
+body {
+  background-color: var(--bg);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /*
+    Rule 1: every numeral in the DOM aligns in tabular lining figures. Setting it
+    on the body makes all digits (KPIs, tables, legends, context lines, tooltips)
+    inherit the feature without per-element opt-in. Canvas-rendered chart text
+    cannot receive font-variant-numeric via CSS; the HTML tooltip strings in
+    chartTheme.ts set it explicitly so their numerals match.
+  */
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/*
+  Atmospheric depth. The page reads as a layered composition rather than a flat
+  fill: the base --bg plus two large, viewport-fixed radial washes drawn from the
+  palette tokens (a cool steel glow off the top-right, a faint warm accent bloom
+  off the bottom-left). Both attachments are fixed so they never scroll, and the
+  color stops derive from --s1 and --accent via color-mix so no raw palette hex is
+  reintroduced. rgba(124,155,255,0.06) == color-mix(in srgb, var(--s1) 6%, transparent),
+  rgba(229,72,77,0.04) == color-mix(in srgb, var(--accent) 4%, transparent).
+*/
+body {
+  background-image:
+    radial-gradient(
+      1200px 800px at 75% -10%,
+      color-mix(in srgb, var(--s1) 6%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 600px at -10% 110%,
+      color-mix(in srgb, var(--accent) 4%, transparent),
+      transparent 55%
+    );
+  background-attachment: fixed, fixed;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/*
+  Grain/dither layer. A tiny feTurbulence tile at 2.5% opacity in overlay blend:
+  invisible as texture, perceptible only as richness, and enough to dither the
+  radial washes so they never band. Fixed and pointer-events:none, so it adds no
+  scroll cost and never intercepts input, and it carries no JS. It sits at
+  z-index 0; the main content column is raised to z-index 1 above it, so the grain
+  only enriches the page background, not the cards.
+*/
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/*
+  Numeric spans. Rule 7: tabular lining figures plus a hair of negative tracking
+  so columns of digits sit tight and aligned. .tnum is the alias already scattered
+  across the markup; .u-num is the same treatment for table and inline numerics.
+*/
+.tnum,
+.u-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+
+/*
+  Typographic system utilities. Each composes the size, weight, tracking, and
+  (where fixed) color for one role, so the whole dashboard speaks in these terms
+  instead of ad hoc classes.
+*/
+.u-eyebrow {
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 650;
+  color: var(--text-3);
+}
+.u-card-title {
+  font-size: 16.5px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 650;
+  color: var(--text-1);
+}
+.u-kpi {
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: var(--text-0);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.u-delta {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.u-body {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+/* Table first column: 13.5px, weight 550; color applied per cell. */
+.u-cell-key {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+/* Micro caption: 12px; color applied per element. */
+.u-caption {
+  font-size: 12px;
+  line-height: 1.4;
+}
+/*
+  Rule 8: optical alignment. A card title that begins with a quotation mark hangs
+  the quote into the left margin so the first letter stays flush with the text
+  block below it. Applied only when a title actually starts with a quote.
+*/
+.u-hang-quote {
+  margin-left: -0.46ch;
+}
+
+/* Smooth-scroll for the sidebar section jumps; offset handled per section. */
+html {
+  scroll-behavior: smooth;
+}
+
+/*
+  ===========================================================================
+  Machined card surface.
+
+  Every card is a milled panel rather than a drawn rectangle: a top-to-bottom
+  gradient face (surface-1 easing into a darker mix of itself), a hairline border,
+  the large radius, and the elevation-2 shadow whose baked inset lights the top
+  edge. The lift is done with `top` on a relatively positioned element rather than
+  transform, because most cards are framer-motion elements whose inline transform
+  would otherwise win; `top` on a positioned box moves it without reflowing
+  siblings, so the 1px lift costs no layout. On hover an interactive card raises to
+  elevation 3, strengthens its border, lifts 1px, and gains a 1px inner keyline
+  (an inset outline) for a subtle double-frame. Static cards (KPI and stat tiles)
+  take the border change only, no lift, shadow change, or keyline.
+  ===========================================================================
+*/
+.card {
+  position: relative;
+  top: 0;
+  background: linear-gradient(
+    180deg,
+    var(--surface-1),
+    color-mix(in srgb, var(--surface-1) 92%, black)
+  );
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    top var(--dur-2) var(--ease-out);
+}
+.card:hover {
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-3);
+  top: -1px;
+  outline: 1px solid var(--hover);
+  outline-offset: -6px;
+}
+/* Non-interactive cards: border lift only. Ordered after .card:hover so it wins. */
+.card-static:hover {
+  box-shadow: var(--shadow-2);
+  top: 0;
+  outline: none;
+}
+
+/*
+  Pointer response for the primary chart cards (opt-in via .card-glow, driven by
+  usePointerGlow). Two pseudo-element layers, both above the card content and both
+  pointer-events: none so they never touch chart hit-testing or tooltips:
+
+  ::before  a soft radial sheen that follows the cursor (--mx/--my).
+  ::after   a border light: the same radial masked to the 1px ring, so the edge
+            brightens toward the cursor (a faint directional highlight).
+
+  No transform, no tilt. Both rest at 0 opacity and cross to 1 while is-glowing;
+  pointerleave drops the class and they fade back over 300ms. The hook never adds
+  the class under reduced motion or on touch, so this stays dark there.
+*/
+.card-glow::before,
+.card-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-out);
+}
+.card-glow::before {
+  background: radial-gradient(
+    320px at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.035),
+    transparent 60%
+  );
+}
+.card-glow::after {
+  padding: 1px;
+  background: radial-gradient(
+    300px at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.06),
+    transparent 60%
+  );
+  /* Keep only the 1px border ring: full mask minus the content box. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.card-glow.is-glowing::before,
+.card-glow.is-glowing::after {
+  opacity: 1;
+}
+
+/*
+  Header zone rule. A crafted hairline between a card header and its body, drawn
+  only where a header exists and inset 18px from both card edges so it never reads
+  as full-bleed. It is a zero-height absolute rule, so it adds no height and shifts
+  nothing. .card-foot draws the mirror rule above a footer strip (the analysis
+  disclosure). The horizontal content padding stays at its existing 24px so titles
+  and table columns keep their exact positions; only the rule uses the 18px inset.
+*/
+.card-head,
+.card-foot {
+  position: relative;
+}
+.card-head::after,
+.card-foot::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: var(--line-0);
+}
+.card-head::after {
+  bottom: 0;
+}
+.card-foot::before {
+  top: 0;
+}
+
+/*
+  Nested panel. A recessed well inside a card: the darker surface-0, a medium
+  radius, and the faintest hairline, so it reads as milled into the card rather
+  than raised off it.
+*/
+.panel {
+  background: var(--surface-0);
+  border: 1px solid var(--line-0);
+  border-radius: var(--r-md);
+}
+
+/*
+  Precision ledger tables (channel performance, publications). Shared row metrics,
+  header, hover, and totals styling so both read as one instrument. Column dividers
+  are intentionally absent: whitespace and a single pre-totals hairline do the work.
+  The header is sticky within the table's own scroll context (the overflow-x wrap
+  is a scroll container on both axes), a no-op until a row set ever overflows.
+*/
+.ledger thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 34px;
+  background: var(--surface-2);
+}
+.ledger tbody tr {
+  height: 44px;
+  transition: background-color 90ms ease;
+}
+.ledger tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+/* The hovered row lifts its live numerics to the brightest text. Null cells read
+   as honest muted text, are not marked .ledger-num, and stay muted. */
+.ledger tbody tr:hover td.ledger-num {
+  color: var(--text-0);
+}
+.ledger tfoot tr {
+  height: 44px;
+  background: var(--surface-0);
+  font-weight: 650;
+}
+
+/*
+  Glass command strip. The top bar is a translucent pane over the page: a low-alpha
+  --bg fill with a blurred, slightly saturated backdrop and a hairline base rule.
+  A scroll listener toggles .is-scrolled past 8px, which deepens the fill and adds
+  a shadow so the strip visibly detaches from the content as it scrolls under.
+  16,17,20 is the --bg token, expressed via color-mix so no raw token hex recurs.
+*/
+.topbar-glass {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  /* Written unprefixed; the build autoprefixes -webkit-backdrop-filter for Safari
+     while keeping the standard property for Firefox and Chrome. */
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--line-0);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+.topbar-glass.is-scrolled {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  box-shadow: var(--shadow-1);
+}
+
+/*
+  Rule 6: the single live indicator, on the last-updated stamp only. A 5px --good
+  dot on a slow 3s breathe (opacity and a hair of scale) so it reads as a quiet
+  heartbeat, not a blink. Stilled for users who prefer reduced motion.
+*/
+@keyframes live-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--good);
+  animation: live-breathe 3s ease-in-out infinite;
+}
+/* AMBIENT_ENABLED off makes the dot hold at full presence, no breath. */
+.live-dot.is-static {
+  animation: none;
+  opacity: 1;
+}
+
+/*
+  Ambient meter tip breath. The Media Spend meter's tip glow eases its opacity
+  between --tip-min and --tip-max over --tip-dur (both supplied inline from the
+  ambient constants). Amplitude only, no movement. Reduced motion zeroes it via the
+  global block; AMBIENT_ENABLED off means the class is never applied.
+*/
+@keyframes ambient-tip {
+  0%,
+  100% {
+    opacity: var(--tip-min, 0.85);
+  }
+  50% {
+    opacity: var(--tip-max, 1);
+  }
+}
+.ambient-tip {
+  animation: ambient-tip var(--tip-dur, 4s) ease-in-out infinite;
+}
+/*
+  ===========================================================================
+  Interaction-state system.
+
+  One consistent language for focus, press, disable, selection, scrolling, links,
+  cursors, and reduced motion, applied globally so no element carries a default
+  browser treatment.
+  ===========================================================================
+*/
+
+/* Focus: no default browser ring anywhere; one crafted focus-visible ring for
+   keyboard users. The outline follows the element's border-radius in modern
+   browsers, so it inherits each surface's corner. */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+
+/* Buttons: a subtle press (scale) and a clear disabled state. Hover lifts are
+   defined per button. The transform transition is a baseline for buttons that do
+   not set their own; controls that animate transform keep their richer transition. */
+button {
+  transition: transform var(--dur-1) var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+button:disabled,
+input:disabled,
+select:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Cursor discipline: pointer only on truly interactive elements. Everything else
+   keeps the default cursor. Disabled controls fall back to default. */
+button:not(:disabled),
+a[href],
+summary,
+[role="button"]:not([aria-disabled="true"]),
+[role="menuitemradio"] {
+  cursor: pointer;
+}
+
+/* Text selection. */
+::selection {
+  background: color-mix(in srgb, var(--s1) 28%, transparent);
+  color: var(--text-0);
+}
+
+/* Links, if any: steel, underline on hover only, offset for air. */
+a {
+  color: var(--s1);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Custom scrollbars: thin, quiet, brightening on hover. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: var(--r-pill);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/*
+  Reduced motion: still every animation and non-opacity transition; keep opacity
+  fades at a brisk 80ms so state changes still read. Framer-motion is told to
+  respect the same preference via MotionConfig in the Dashboard, and the count-up
+  hook jumps straight to its value.
+*/
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity !important;
+    transition-duration: 80ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+  ===========================================================================
+  Entrance reveal system.
+
+  Hidden states apply only when JavaScript is present (html.js) and the page is
+  not calm (html.calm marks an already-entered session or a reduced-motion user),
+  so SSR, no-JS, calm refreshes, and reduced-motion all show content instantly at
+  full opacity, and there is never a flash of invisible content. Reveals move only
+  opacity and transform, so nothing shifts layout. useReveal (utils/entrance.ts)
+  adds .is-in per element, immediately with a delay for the above-fold sequence or
+  on scroll for below-fold sections.
+  ===========================================================================
+*/
+html.js:not(.calm) [data-reveal] {
+  opacity: 0;
+  transform: translateY(var(--ry, 16px));
+  will-change: opacity, transform;
+}
+html.js:not(.calm) [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--rd, 500ms) var(--ease-out),
+    transform var(--rd, 500ms) var(--ease-out);
+}
+
+/* Staggered group: children start hidden and, once the group is in, reveal with an
+   nth-child delay of --rs each. */
+html.js:not(.calm) [data-reveal-group] > * {
+  opacity: 0;
+  transform: translateY(var(--ry, 14px));
+  will-change: opacity, transform;
+}
+html.js:not(.calm) [data-reveal-group].is-in > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--rd, 450ms) var(--ease-out) var(--cd, 0ms),
+    transform var(--rd, 450ms) var(--ease-out) var(--cd, 0ms);
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(2) {
+  --cd: calc(1 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(3) {
+  --cd: calc(2 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(4) {
+  --cd: calc(3 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(5) {
+  --cd: calc(4 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(6) {
+  --cd: calc(5 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(7) {
+  --cd: calc(6 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(8) {
+  --cd: calc(7 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(9) {
+  --cd: calc(8 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(10) {
+  --cd: calc(9 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(11) {
+  --cd: calc(10 * var(--rs, 60ms));
+}
+html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(12) {
+  --cd: calc(11 * var(--rs, 60ms));
+}
+
+/*
+  ===========================================================================
+  Mobile defensive layer.
+
+  Everything below this line lives EXCLUSIVELY inside max-width media queries.
+  Desktop (769px and up) never matches these rules, so the 1440px layout is
+  byte-for-byte unchanged. The class hooks targeted here (.app-sidebar,
+  .topbar-inner, .card-header, .gauge-grid, etc.) carry no base styles of their
+  own; they exist only so these queries have something to override. Nothing
+  above this line was modified. The goal is strictly usability on a phone:
+  unfix the sidebar, stack columns, and stop horizontal overflow. No chart
+  option, base height, hover, or tooltip behavior is touched here. Colors here
+  resolve through the same dark tokens as the desktop layout.
+  ===========================================================================
+*/
+@media (max-width: 768px) {
+  /* Safety net against any stray horizontal scrollbar. Applied to the root, not
+     body, so the sticky top bar keeps working. */
+  html {
+    overflow-x: hidden;
+  }
+
+  /* Drop the fixed-sidebar offset so the main column spans the full width. */
+  .app-main {
+    padding-left: 0;
+  }
+
+  /* Tighten the outer content gutters to give cards and charts more room. */
+  .app-content {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  /*
+    Sidebar: instead of a fixed rail that would crush the content into a sliver,
+    it becomes a static, horizontally scrolling nav strip that stacks above the
+    page. The brand lockup and agency credit are hidden (the logo already lives
+    in the top bar) and the section divider is dropped so the items read as one
+    scrollable row.
+  */
+  .app-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--line-1);
+    z-index: auto;
+  }
+  .app-sidebar-brand,
+  .app-sidebar-credit,
+  .app-sidebar-section {
+    display: none;
+  }
+  .app-sidebar-nav {
+    flex: none;
+    flex-direction: row;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.5rem 0.75rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app-sidebar-nav > button,
+  .app-sidebar-nav > span {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  /*
+    Top bar wraps instead of overflowing, and the meta chips (last updated and
+    the sample-data pill, hidden by default below the large breakpoint) are
+    revealed so they stay visible on a phone. Wrapping keeps them from
+    overlapping the date filter or the avatar.
+  */
+  .topbar-inner {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .topbar-controls {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .topbar-meta {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* Showcase card headers stack so the long "best for" tag never overflows. The
+     tag and its export icon wrap together and stay left aligned under the title. */
+  .card-header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .card-header-aside {
+    align-self: flex-start;
+    flex-wrap: wrap;
+  }
+  .card-header-tag {
+    align-self: flex-start;
+    white-space: normal;
+  }
+
+  /* Chart toolbars stack their title above wrapping controls. */
+  .chart-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .chart-toolbar-controls {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  /* On a small phone, stack the gauge row so each gauge stays legible. */
+  .gauge-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*
+  ===========================================================================
+  Print / export-to-PDF layer.
+
+  Triggered by the global Export control (window.print) or the browser's own
+  File > Print. The screen theme is dark, but the printout must stay LIGHT and
+  legible: this block re-lights the token scale to a white-background, dark-text
+  palette so cards, tables, and text print cleanly on paper. Because every
+  utility resolves through these tokens, overriding the tokens here re-themes
+  the whole document at once. It also drops the interactive chrome, flows the
+  content full width, and keeps cards from splitting across page breaks. None of
+  this affects the on-screen layout; it only applies to the print medium.
+  ===========================================================================
+*/
+/* Document furniture that exists only on the printed page. */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: Letter;
+    margin: 0.5in;
+  }
+
+  /* Re-light the token scale to a white-background, dark-ink document. Because
+     every utility resolves through these tokens, this re-themes the whole page at
+     once: --ink is #1A1A1A, hairlines are #E2E5EA. */
+  :root {
+    --void: #ffffff;
+    --bg: #ffffff;
+    --surface-0: #ffffff;
+    --surface-1: #ffffff;
+    --surface-2: #f4f4f5;
+    --surface-3: #ffffff;
+    --line-0: #e2e5ea;
+    --line-1: #e2e5ea;
+    --line-2: #d4d4d4;
+    --text-0: #000000;
+    --text-1: #1a1a1a;
+    --text-2: #444444;
+    --text-3: #666666;
+    --text-4: #888888;
+    --hover: transparent;
+    --accent-soft: rgba(227, 28, 56, 0.08);
+    --good-soft: rgba(21, 128, 61, 0.1);
+    --warn-soft: rgba(180, 120, 20, 0.1);
+  }
+
+  /* White page, dark ink, exact chart/accent colors. The background shorthand
+     clears the atmospheric radial washes. */
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  body {
+    color: #1a1a1a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* No noise/grain layer. Several redundant kills so the minifier cannot drop the
+     one that removes it, and so the grain is gone even where print strips the
+     display override. */
+  body::before {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+    opacity: 0 !important;
+  }
+
+  /* Hide every on-screen and interactive chrome: the sidebar, the whole top bar
+     (a print header replaces it), export buttons, chart toggles, the avatar, and
+     anything else marked no-print. */
+  .app-sidebar,
+  .topbar-glass,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Reveal the print-only document furniture. */
+  .print-only {
+    display: block;
+  }
+
+  /* Flow content full width without the fixed-sidebar offset. */
+  .app-main {
+    padding-left: 0 !important;
+  }
+  .app-content {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  /* Cards: flat white, a single #E2E5EA hairline, no shadow or gradient, and never
+     split across a page. */
+  .card,
+  .rounded-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e5ea !important;
+  }
+
+  /* Flatten the meter gradient fills to a solid, per "no gradients". */
+  .meter-fill {
+    background: var(--s1) !important;
+  }
+
+  /*
+    Page-one masthead: lockup left, campaign title center, date and a static
+    sample-data caveat right, hairline below.
+  */
+  .print-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e2e5ea;
+  }
+  .print-logo {
+    height: 30px;
+    width: auto;
+  }
+  .print-header-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #1a1a1a;
+  }
+  .print-header-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    text-align: right;
+  }
+  .print-header-date {
+    font-size: 11px;
+    color: #444444;
+  }
+  .print-sample-pill {
+    padding: 1px 7px;
+    border: 1px solid #d9c48a;
+    border-radius: 999px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #8a6d1f;
+  }
+
+  /* Per-card source caption, 10px gray, aligned to the card gutter. */
+  .print-caption {
+    padding: 6px 24px 12px;
+    font-size: 10px;
+    color: #666666;
+  }
+
+  /* Running footer on every printed page. */
+  .print-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 9px;
+    color: #666666;
+  }
+
+  /* Belt and suspenders: the hidden top bar must not float if ever shown. */
+  header.sticky,
+  .sticky {
+    position: static !important;
+  }
+}

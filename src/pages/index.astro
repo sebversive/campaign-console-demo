@@ -1,0 +1,60 @@
+---
+/*
+  Inter, loaded as the variable font so the type system has continuous access to
+  every weight it uses: 400 body, 500 controls, 550 table keys, 600 deltas, 650
+  titles and eyebrows, 700 the page title, and 800 KPI display numerals. The
+  variable file covers the full 100 to 900 axis in one request, including the
+  intermediate 550 and 650 that static weight cuts cannot provide.
+*/
+import "@fontsource-variable/inter";
+import "../styles/global.css";
+import Dashboard from "../components/Dashboard";
+
+const title = "Flavor Solutions | Performance Dashboard";
+const description =
+  "Campaign performance dashboard for McCormick Flavor Solutions.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {/*
+      Entrance gate, run before first paint so there is never a flash of hidden
+      content: stamp `js` so the reveal hidden states apply, and `calm` when this
+      session has already entered or the user prefers reduced motion, so refreshes
+      and reduced-motion users get everything instantly at full opacity.
+    */}
+    <script is:inline>
+      (function () {
+        var r = document.documentElement;
+        r.classList.add("js");
+        var seen = false;
+        try {
+          seen = sessionStorage.getItem("entered") === "1";
+          if (!seen) sessionStorage.setItem("entered", "1");
+        } catch (e) {
+          seen = true;
+        }
+        var reduce =
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (seen || reduce) r.classList.add("calm");
+      })();
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    {/* Open Graph, in case the link is ever shared. */}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <Dashboard client:load />
+  </body>
+</html>

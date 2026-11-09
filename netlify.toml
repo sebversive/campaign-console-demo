@@ -1,0 +1,8 @@
+# Netlify static deploy for the Astro build.
+# Astro outputs a fully static site to `dist/` — no functions or adapter required.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
