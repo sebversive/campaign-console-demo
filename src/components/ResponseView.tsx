@@ -15,10 +15,10 @@ import { ExportButton } from "./ExportButton";
 import { downloadCsv } from "../utils/csv";
 
 /*
-  Response section. The operator-conversion view. The qualified-action-type donut
+  Response section. The contractor-conversion view. The qualified-action-type donut
   is promoted up to the Pipeline section, so this section carries the headline
   conversion stats, the digital conversion path, and source attribution: which
-  channels actually drove the qualified operator actions. Counts reconcile with the
+  channels actually drove the qualified contractor actions. Counts reconcile with the
   funnel and channel table.
 */
 
@@ -38,13 +38,13 @@ const cardVariant = {
 };
 
 const SOURCE_ANALYSIS =
-  "Attribution by source shows the qualified-action volume is not concentrated in one place. Distributor Media carries the heaviest load, the closest media touch to where operators actually order, while Paid Search & Social converts efficiently on a fraction of the spend. Visibility across channels that usually report independently is what connects media investment to operator action.";
+  "Attribution by source shows the qualified-action volume is not concentrated in one place. Dealer and Distributor Media carries the heaviest load, the closest media touch to where contractors actually buy, while Paid Search and Social converts efficiently on a fraction of the spend. Visibility across channels that usually report independently is what connects media investment to contractor action.";
 
 const totalActions = responseTotals.qualifiedActions;
 const flightTotals = getWindowData("flight").totals;
 
 const PATH_STEPS = [
-  { label: "Engaged Operators", value: responseTotals.engagedSessions, conv: null as number | null },
+  { label: "Engaged Contractors", value: responseTotals.engagedSessions, conv: null as number | null },
   {
     label: "Content Interactions",
     value: responseTotals.contentInteractions,
@@ -70,15 +70,17 @@ function PathStep({
 }) {
   return (
     <>
+      {/* Below the sm breakpoint the path stacks vertically, so the connector
+          lays out in a row and its arrow turns to point down. */}
       {showConnector ? (
-        <div className="flex w-16 shrink-0 flex-col items-center justify-center">
+        <div className="flex shrink-0 flex-row items-center justify-center gap-2 sm:w-16 sm:flex-col sm:gap-0">
           <span className="text-xs font-medium text-good tnum">
             {conv === null ? "" : pct(conv, 1)}
           </span>
-          <ArrowRight className="text-faint" />
+          <ArrowRight className="rotate-90 text-faint sm:rotate-0" />
         </div>
       ) : null}
-      <div className="panel flex-1 px-4 py-4 text-center">
+      <div className="panel min-w-0 flex-1 px-4 py-4 text-center">
         <div className="u-eyebrow">{label}</div>
         <div className="mt-2 text-xl font-bold text-hi tnum">
           {compact(value)}
@@ -90,8 +92,8 @@ function PathStep({
 
 function exportConversionPath() {
   downloadCsv(
-    "spices-conversion-path.csv",
-    ["Step", "Operators", "Step conversion"],
+    "northline-conversion-path.csv",
+    ["Step", "Contractors", "Step conversion"],
     PATH_STEPS.map((s) => [
       s.label,
       s.value,
@@ -102,7 +104,7 @@ function exportConversionPath() {
 
 function exportBySource() {
   downloadCsv(
-    "spices-actions-by-source.csv",
+    "northline-actions-by-source.csv",
     ["Source channel", "Qualified actions", "Share of actions"],
     responseBySource.map((s) => [
       s.channel,
@@ -124,7 +126,7 @@ export function ResponseView() {
       <div>
         <h2 className="u-eyebrow">Response</h2>
         <p className="u-body mt-1">
-          Operator conversion behavior from clickable placements
+          Contractor conversion behavior from clickable placements
         </p>
       </div>
 
@@ -136,14 +138,14 @@ export function ResponseView() {
       >
         <motion.div variants={tileVariant}>
           <StatTile
-            label="Engaged Operators"
+            label="Engaged Contractors"
             value={compact(responseTotals.engagedSessions)}
             context="from clickable placements"
           />
         </motion.div>
         <motion.div variants={tileVariant}>
           <StatTile
-            label="Qualified Operator Actions"
+            label="Qualified Contractor Actions"
             value={compact(responseTotals.qualifiedActions)}
             context={`across ${responseEvents.length} action types`}
           />
@@ -152,14 +154,14 @@ export function ResponseView() {
           <StatTile
             label="Action Rate"
             value={pct(actionRate, 1)}
-            context="engaged operator to qualified"
+            context="engaged contractor to qualified"
           />
         </motion.div>
         <motion.div variants={tileVariant}>
           <StatTile
             label="Cost per Action"
             value={money(flightTotals.costPerAction)}
-            context="blended digital response"
+            context="across digital response channels"
           />
         </motion.div>
       </motion.div>
@@ -174,7 +176,7 @@ export function ResponseView() {
           <div>
             <h3 className="u-card-title">Digital Conversion Path</h3>
             <p className="u-body mt-1">
-              Engaged operators through to a qualified action
+              Engaged contractors through to a qualified action
             </p>
           </div>
           <ExportButton
@@ -182,7 +184,7 @@ export function ResponseView() {
             label="Export digital conversion path as CSV"
           />
         </div>
-        <div className="flex items-stretch gap-3 px-6 pb-6">
+        <div className="flex flex-col items-stretch gap-3 px-6 pb-6 sm:flex-row">
           {PATH_STEPS.map((s, i) => (
             <PathStep
               key={s.label}
@@ -208,7 +210,7 @@ export function ResponseView() {
               Qualified Actions by Source Channel
             </h3>
             <p className="u-body mt-1">
-              Which channels drove the qualified operator actions
+              Which channels drove the qualified contractor actions
             </p>
           </div>
           <ExportButton
@@ -219,7 +221,7 @@ export function ResponseView() {
         <div className="space-y-2 px-6 pb-6">
           {responseBySource.map((s, i) => (
             <div key={s.channel} className="flex items-center gap-3">
-              <span className="w-52 shrink-0 text-sm text-ink">{s.channel}</span>
+              <span className="w-32 shrink-0 text-sm text-ink sm:w-52">{s.channel}</span>
               <Meter
                 className="flex-1"
                 value={s.actions}

@@ -11,6 +11,7 @@ import {
   TreemapIcon,
 } from "./icons";
 import { useReveal } from "../utils/entrance";
+import { BuiltByLine, PreparedByName } from "./PreparedBy";
 
 /*
   Fixed left navigation, a dark instrument rail: a vertical gradient face with a
@@ -45,20 +46,20 @@ const VIZ_ITEMS: NavItem[] = [
 const ALL_ITEMS = [...MAIN_ITEMS, ...VIZ_ITEMS];
 
 /*
-  Brand lockup: the McCormick for Chefs logo. The lockup is printed artwork that
-  needs a light backing to stay on-brand, so it sits in a deliberate white chip,
-  reading as an intentional brand mark rather than a leftover light element.
+  Brand lockup: the client's text wordmark. Set in the display weight with tight
+  tracking and a short accent rule beneath, so it reads as a deliberate mark on the
+  dark rail without needing artwork.
 */
 function BrandLockup() {
   return (
     <div className="app-sidebar-brand px-6 pt-7 pb-6">
-      <span className="inline-block rounded-[10px] border border-[rgba(0,0,0,0.35)] bg-white px-[11px] py-[9px] shadow-1">
-        <img
-          src="/McCormick-forchefs_1.webp"
-          alt="McCormick for Chefs"
-          className="block h-auto w-[150px] object-contain"
-        />
+      <span
+        className="block text-[24px] font-[800] leading-none tracking-[-0.03em] text-hi"
+        aria-label="Northline Pro Tools"
+      >
+        Northline
       </span>
+      <span className="mt-2 block h-[2px] w-6 rounded-full bg-accent" aria-hidden="true" />
       <div className="mt-2 text-[10.5px] text-dim">Measurement Console</div>
     </div>
   );
@@ -177,8 +178,9 @@ export function Sidebar() {
         <p className="text-xs text-dim">
           Prepared by
           <br />
-          <span className="font-semibold text-faint">Omnivore</span>
+          <PreparedByName className="font-semibold text-faint" />
         </p>
+        <BuiltByLine className="mt-3 text-[10.5px] text-dim" />
       </div>
     </aside>
   );

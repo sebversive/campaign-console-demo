@@ -469,7 +469,7 @@ export function donutSeries(o: {
 }
 
 /*
-  Rule 6: a sankey. Gradient links at 0.28 opacity blend each stage color into the
+  Rule 6: a sankey. Gradient links at 0.28 opacity fade each stage color into the
   next; the final node is --accent, earlier nodes take palette order. Nodes carry a
   3px corner and a surface-1 hairline; labels are 11.5px --text-2.
 */

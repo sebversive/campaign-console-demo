@@ -16,6 +16,7 @@ import { SpendTreemap } from "./SpendTreemap";
 import { PrintDateProvider, PrintHeader, PrintFooter } from "./PrintFrame";
 import { useReveal } from "../utils/entrance";
 import { useRefocusRipple } from "../utils/useRefocusRipple";
+import { BuiltByLine, PreparedByName } from "./PreparedBy";
 import { defaultWindow, getWindowData, type WindowKey } from "../data/flight";
 
 /* Attach two stable refs to one element (a reveal ref and a refocus-ripple ref).
@@ -134,14 +135,14 @@ export default function Dashboard() {
               style={smallRise}
               className="u-body max-w-3xl"
             >
-              Target audience: independent restaurant operators, 1 to 19 units,
-              ages 25 to 54, in Bar & Grill, Mexican, and Italian concepts.
-              Priority blends: Grill Mates Montreal Steak Seasoning, Culinary
-              Everything Bagel Seasoning, Lawry's Seasoned Salt, and OLD BAY.
+              Target audience: independent contractors and small trade firms, 1
+              to 25 employees, in electrical, plumbing, and HVAC. Priority
+              products: Northline 20V Impact Driver Kit, ProSeries Cable
+              Stripper, ThermaSeal Pipe Press, and the Northline Jobsite Radio.
             </p>
           </section>
 
-          {/* 2 and 3. Priority surfaces: the operator-action breakdown and the
+          {/* 2 and 3. Priority surfaces: the contractor-action breakdown and the
               pipeline flow sit directly under the KPIs as the visual centerpiece.
               Both are flight-level and ignore the date-range window. */}
           <section
@@ -197,6 +198,17 @@ export default function Dashboard() {
             <EngagementHeatmap />
             <SpendTreemap />
           </section>
+
+          {/* Page footer: white-label attribution. Print uses the running
+              print footer instead, so this is screen only. */}
+          <footer className="no-print border-t border-line-0 pt-6 pb-2 text-xs text-dim">
+            <p>
+              Prepared by <PreparedByName className="font-semibold text-faint" />
+              <span className="mx-1.5" aria-hidden="true">&middot;</span>
+              Sample data, for demonstration
+            </p>
+            <BuiltByLine className="mt-1.5 text-[11px]" />
+          </footer>
         </main>
       </div>
       <PrintFooter />

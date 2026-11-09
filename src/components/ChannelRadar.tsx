@@ -22,8 +22,11 @@ import { downloadCsv } from "../utils/csv";
 
 /*
   Channel Strength Profile. A radar across five dimensions for the three digital
-  response channels. Favorable, normalized 0 to 100: Paid Search & Social over-
-  indexes on efficiency and growth, Programmatic anchors reach and engagement.
+  response channels, normalized 0 to 100 from the flight data: reach from
+  impressions, efficiency from cost per action, engagement from CTR, conversion
+  from actions per click, and growth from the trend slope. Paid Search and Social
+  over-indexes on efficiency, conversion, and growth; Programmatic anchors reach;
+  jobsite-content social leads engagement.
   Showcase mock values, in the calm desaturated data palette with soft translucent
   fills.
 */
@@ -37,15 +40,15 @@ const cardVariant = {
 };
 
 const RADAR_ANALYSIS =
-  "A radar profile shows that no single channel wins on every dimension, the mix is the strategy. Programmatic anchors reach and engagement, while paid search and social over-indexes on efficiency and growth, the leading signals for where incremental budget compounds fastest.";
+  "A radar profile shows that no single channel wins on every dimension, the mix is the strategy. Programmatic anchors reach, jobsite-content social leads engagement, and paid search and social over-indexes on efficiency, conversion, and growth, the leading signals for where incremental budget compounds fastest.";
 
 const DIMENSIONS = ["Reach", "Efficiency", "Engagement", "Conversion", "Growth"];
 
 type Key = "s1" | "s2" | "s3";
 const CHANNELS: { name: string; key: Key; values: number[] }[] = [
-  { name: "Programmatic", key: "s1", values: [88, 55, 84, 62, 58] },
-  { name: "Paid Social (chef content)", key: "s2", values: [72, 64, 68, 66, 64] },
-  { name: "Paid Search & Social", key: "s3", values: [46, 92, 70, 80, 90] },
+  { name: "Programmatic", key: "s1", values: [90, 54, 70, 62, 64] },
+  { name: "Paid Social (jobsite content)", key: "s2", values: [72, 60, 84, 58, 60] },
+  { name: "Paid Search and Social", key: "s3", values: [42, 94, 72, 88, 90] },
 ];
 
 function buildOption(): ECOption {
@@ -78,7 +81,7 @@ const LEGEND_ITEMS = CHANNELS.map((c, i) => ({
 
 function handleExport() {
   downloadCsv(
-    "spices-channel-strength.csv",
+    "northline-channel-strength.csv",
     ["Channel", ...DIMENSIONS],
     CHANNELS.map((c) => [c.name, ...c.values]),
   );

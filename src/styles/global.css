@@ -27,7 +27,7 @@
   --surface-0: #15171B;   /* recessed panels */
   --surface-1: #1A1D22;   /* default cards */
   --surface-2: #21252B;   /* raised elements, controls, table headers */
-  --surface-3: #282D34;   /* highest elevation: menus, tooltips, popovers */
+  --surface-3: #282D34;   /* highest elevation: tooltips, popovers */
 
   /* HAIRLINE SCALE. */
   --line-0: rgba(255, 255, 255, 0.05);
@@ -217,7 +217,7 @@ body {
 }
 
 /*
-  Grain/dither layer. A tiny feTurbulence tile at 2.5% opacity in overlay blend:
+  Grain/dither layer. A tiny feTurbulence tile at 2.5% opacity:
   invisible as texture, perceptible only as richness, and enough to dither the
   radial washes so they never band. Fixed and pointer-events:none, so it adds no
   scroll cost and never intercepts input, and it carries no JS. It sits at
@@ -231,7 +231,6 @@ body::before {
   z-index: 0;
   pointer-events: none;
   opacity: 0.025;
-  mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
 }
@@ -590,8 +589,7 @@ select:disabled {
 button:not(:disabled),
 a[href],
 summary,
-[role="button"]:not([aria-disabled="true"]),
-[role="menuitemradio"] {
+[role="button"]:not([aria-disabled="true"]) {
   cursor: pointer;
 }
 
@@ -968,8 +966,11 @@ html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(12) {
     border-bottom: 1px solid #e2e5ea;
   }
   .print-logo {
-    height: 30px;
-    width: auto;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #1a1a1a;
   }
   .print-header-title {
     font-size: 15px;
@@ -1014,6 +1015,15 @@ html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(12) {
     text-align: center;
     font-size: 9px;
     color: #666666;
+  }
+  .print-footer-credit {
+    margin-top: 2px;
+    font-size: 8px;
+    color: #888888;
+  }
+  .print-footer-credit a {
+    color: inherit;
+    text-decoration: none;
   }
 
   /* Belt and suspenders: the hidden top bar must not float if ever shown. */

@@ -75,7 +75,7 @@ function buildOption(): ECOption {
 function handleExport() {
   const ranked = [...channels].sort((a, b) => b.spend - a.spend);
   downloadCsv(
-    "spices-spend-composition.csv",
+    "northline-spend-composition.csv",
     ["Channel", "Spend", "Share of total"],
     ranked.map((c) => [
       c.name,

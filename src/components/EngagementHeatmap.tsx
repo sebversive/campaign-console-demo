@@ -45,10 +45,10 @@ const WEEK_LABELS = getWindowData("flight").channelSeries[0].points.map((p) =>
 const WEEKS = WEEK_LABELS.length;
 
 const ROWS = [
-  { name: "Distributor Media", base: 46, peak: 82 },
-  { name: "Trade Publications", base: 42, peak: 74 },
+  { name: "Dealer and Distributor Media", base: 46, peak: 84 },
+  { name: "Trade Publications", base: 40, peak: 70 },
   { name: "Programmatic", base: 44, peak: 80 },
-  { name: "Paid Search & Social", base: 38, peak: 96 },
+  { name: "Paid Search and Social", base: 38, peak: 96 },
 ];
 
 // Deterministic rising intensity with a touch of texture (no Math.random).
@@ -114,7 +114,7 @@ function buildOption(): ECOption {
 
 function handleExport() {
   downloadCsv(
-    "spices-engagement-intensity.csv",
+    "northline-engagement-intensity.csv",
     ["Channel", ...WEEK_LABELS],
     ROWS.map((r, ri) => [
       r.name,
@@ -142,8 +142,12 @@ export function EngagementHeatmap() {
         onExport={handleExport}
         exportLabel="Export engagement intensity as CSV"
       />
-      <div className="px-2">
-        <EChart option={option} height={CHART_HEIGHT} ariaLabel="Engagement intensity heatmap" />
+      {/* Below sm the grid keeps a readable minimum width and scrolls inside the
+          card, so week labels never collide. */}
+      <div className="overflow-x-auto px-2">
+        <div className="min-w-[600px] sm:min-w-0">
+          <EChart option={option} height={CHART_HEIGHT} ariaLabel="Engagement intensity heatmap" />
+        </div>
       </div>
       <div className="px-6 pb-6 pt-2">
         <p className="text-xs text-muted">

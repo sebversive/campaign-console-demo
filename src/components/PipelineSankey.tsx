@@ -23,8 +23,8 @@ import { downloadCsv } from "../utils/csv";
 import { usePointerGlow } from "../utils/usePointerGlow";
 
 /*
-  Pipeline Flow. A sankey of the operator journey from impression to sales-qualified
-  operator opportunity. Ribbon width is the converted volume into each stage, so the
+  Pipeline Flow. A sankey of the contractor journey from impression to
+  sales-qualified contractor opportunity. Ribbon width is the converted volume into each stage, so the
   diagram reads as a healthy narrowing funnel; node labels carry the real stage
   volumes. Nodes are desaturated slate-blue, the final payoff node is the single red highlight.
 */
@@ -38,7 +38,7 @@ const cardVariant = {
 };
 
 const SANKEY_ANALYSIS =
-  "A flow view makes the whole operator journey legible at once, from raw reach to handoff-ready opportunity. The width of each ribbon is volume, and the healthy throughput to the final stage is the metric that ties Spices media spend directly to distributor and rep conversations.";
+  "A flow view makes the whole contractor journey legible at once, from raw reach to handoff-ready opportunity. The width of each ribbon is volume, and the healthy throughput to the final stage is the metric that ties Northline media spend directly to dealer and rep conversations.";
 
 // Short node names for the diagram; the full stage volumes come from funnelStages.
 const NODE_NAMES = [
@@ -80,7 +80,7 @@ function buildOption(): ECOption {
   };
 
   // The final node (Opportunities) is the standout in --accent; earlier stages take
-  // palette order and the gradient links blend one stage color into the next.
+  // palette order and the gradient links fade one stage color into the next.
   const label = sankeyLabel(
     (p: any) => `{nm|${p.name}}\n{v|${compact(VOLUME[p.name] ?? 0)}}`,
     {
@@ -102,7 +102,7 @@ function buildOption(): ECOption {
 
 function handleExport() {
   downloadCsv(
-    "spices-pipeline-funnel.csv",
+    "northline-pipeline-funnel.csv",
     ["Stage", "Detail", "Volume"],
     funnelStages.map((s) => [s.label, s.sub, s.value]),
   );
@@ -149,7 +149,7 @@ export function PipelineSankey() {
         <div>
           <h3 className="u-card-title">Pipeline Flow</h3>
           <p className="u-body mt-1">
-            How operator impressions convert into qualified opportunities
+            How contractor impressions convert into qualified opportunities
           </p>
         </div>
         <ExportButton
@@ -157,13 +157,17 @@ export function PipelineSankey() {
           label="Export pipeline funnel as CSV"
         />
       </div>
-      <div className="px-2 pb-2">
-        <EChart
-          option={option}
-          height={CHART_HEIGHT}
-          ariaLabel="Pipeline flow sankey"
-          onInit={setChart}
-        />
+      {/* Below sm the diagram keeps a readable minimum width and scrolls inside
+          the card rather than crushing its stage labels together. */}
+      <div className="overflow-x-auto px-2 pb-2">
+        <div className="min-w-[600px] sm:min-w-0">
+          <EChart
+            option={option}
+            height={CHART_HEIGHT}
+            ariaLabel="Pipeline flow sankey"
+            onInit={setChart}
+          />
+        </div>
       </div>
       <PrintCaption title="Pipeline Flow" />
       <AnalysisPanel content={SANKEY_ANALYSIS} />

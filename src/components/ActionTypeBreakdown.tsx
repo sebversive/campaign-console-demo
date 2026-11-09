@@ -22,9 +22,9 @@ import { downloadCsv } from "../utils/csv";
 import { usePointerGlow } from "../utils/usePointerGlow";
 
 /*
-  Qualified Operator Actions by Type. Promoted to a prominent position right under
-  the headline KPIs: this is the view that ties media spend to the specific
-  operator signals the commercial team can act on. The event counts sum exactly to
+  Qualified Contractor Actions by Type. Promoted to a prominent position right
+  under the headline KPIs: this is the view that ties media spend to the specific
+  contractor signals the commercial team can act on. The event counts sum exactly to
   the qualified-actions total. Desaturated donut with the lead signal in red.
 */
 
@@ -37,7 +37,7 @@ const cardVariant = {
 };
 
 const ACTION_TYPE_ANALYSIS =
-  "Response is where media spend becomes a foodservice operator lead. Unpacking qualified operator actions by type shows the Spices campaign is generating the specific signals the commercial team can act on, sample and spec requests, distributor-locator clicks, and McCormick for Chefs signups. These are the actions a sales rep can follow, the point where media investment becomes a named operator opportunity for the priority blends.";
+  "Response is where media spend becomes a contractor lead. Unpacking qualified contractor actions by type shows the Pro Contractor Launch is generating the specific signals the commercial team can act on: sample and demo requests, dealer-locator clicks, and Northline Pro signups. These are the actions a sales rep can follow, the point where media investment becomes a named contractor opportunity for the priority products.";
 
 // The largest event type (first in the list) is the standout, so the donut and
 // this DOM legend both read it as the accent and the rest in palette order. Colors
@@ -71,7 +71,7 @@ function buildDonut(): ECOption {
 
 function handleExport() {
   downloadCsv(
-    "spices-qualified-actions-by-type.csv",
+    "northline-qualified-actions-by-type.csv",
     ["Action type", "Qualified actions", "Share of actions"],
     responseEvents.map((e) => [
       e.name,
@@ -99,10 +99,10 @@ export function ActionTypeBreakdown() {
       <div className="card-head flex items-start justify-between gap-4 px-6 pt-6 pb-2">
         <div>
           <h3 className="u-card-title">
-            Qualified Operator Actions by Type
+            Qualified Contractor Actions by Type
           </h3>
           <p className="u-body mt-1">
-            The specific operator signals the Spices campaign generated
+            The specific contractor signals the launch campaign generated
           </p>
         </div>
         <ExportButton
@@ -116,7 +116,7 @@ export function ActionTypeBreakdown() {
           <EChart
             option={donut}
             height={DONUT_HEIGHT}
-            ariaLabel="Qualified operator actions by type"
+            ariaLabel="Qualified contractor actions by type"
           />
           {/* Rule 3: the center label fades in partway through the donut sweep.
               It trails the chart entering view by ~500ms into the 800ms clockwise
@@ -158,7 +158,7 @@ export function ActionTypeBreakdown() {
         </div>
       </div>
 
-      <PrintCaption title="Qualified Operator Actions by Type" />
+      <PrintCaption title="Qualified Contractor Actions by Type" />
       <AnalysisPanel content={ACTION_TYPE_ANALYSIS} />
     </motion.div>
   );

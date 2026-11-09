@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { motion } from "motion/react";
 import type { GaugeSeriesOption } from "echarts/charts";
-import { budget, eaGrowth, operatorConsideration } from "../data/flight";
+import { budget, dealerAccounts, contractorConsideration } from "../data/flight";
 import { compact, moneyCompact, pct } from "../utils/format";
 import {
   BASE,
@@ -20,8 +20,8 @@ import { downloadCsv } from "../utils/csv";
 /*
   Goal Attainment. A row of gauges with sweeping desaturated slate-to-teal arcs, an
   at-a-glance read on progress toward the campaign's RFP targets. Favorable: budget
-  delivered with room in hand, EA growth and operator consideration both tracking
-  toward goal. One gauge carries a red tick at the goal line.
+  delivered with room in hand, new dealer accounts and contractor consideration
+  both tracking toward goal. One gauge carries a red tick at the goal line.
 */
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -33,7 +33,7 @@ const cardVariant = {
 };
 
 const GOAL_ANALYSIS =
-  "Gauges translate progress into an instant read: green-light movement toward the campaign's flight goals, EA growth and operator consideration both tracking up, with budget still in hand.";
+  "Gauges translate progress into an instant read: green-light movement toward the campaign's flight goals, new dealer accounts and contractor consideration both tracking up, with budget still in hand.";
 
 const GAUGES = [
   {
@@ -43,18 +43,18 @@ const GAUGES = [
     accent: false,
   },
   {
-    label: "EA Growth to Target",
-    percent: Math.round((eaGrowth.current / eaGrowth.target) * 100),
-    context: `${compact(eaGrowth.current)} of ${compact(eaGrowth.target)} EA`,
+    label: "New Dealer Accounts",
+    percent: Math.round((dealerAccounts.current / dealerAccounts.target) * 100),
+    context: `${compact(dealerAccounts.current)} of ${compact(dealerAccounts.target)} accounts`,
     accent: true,
   },
   {
-    label: "Operator Consideration",
+    label: "Contractor Consideration",
     percent: Math.round(
-      (operatorConsideration.current / operatorConsideration.target) * 100,
+      (contractorConsideration.current / contractorConsideration.target) * 100,
     ),
-    context: `${pct(operatorConsideration.current, 1)} of ${pct(
-      operatorConsideration.target,
+    context: `${pct(contractorConsideration.current, 1)} of ${pct(
+      contractorConsideration.target,
       0,
     )} goal`,
     accent: false,
@@ -111,7 +111,7 @@ function gaugeOption(percent: number, accentTick: boolean): ECOption {
 
 function handleExport() {
   downloadCsv(
-    "spices-goal-attainment.csv",
+    "northline-goal-attainment.csv",
     ["Goal", "Attainment percent", "Detail"],
     GAUGES.map((g) => [g.label, g.percent, g.context]),
   );

@@ -87,7 +87,7 @@ function LastUpdated() {
   if (!stamp) return null;
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-[11.5px] text-dim">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] text-dim">
       {/* Rule 6: the sole live indicator, a barely-there breathing dot. Held
           static when ambient motion is switched off. */}
       <span
@@ -145,21 +145,20 @@ export function TopBar({ window, onWindowChange }: TopBarProps) {
     >
       <div className="topbar-inner flex items-center justify-between gap-6 px-8 py-4">
         <div className="flex items-center gap-4">
-          {/* The printed lockup keeps its light backing so it stays on-brand on the
-              dark shell, echoing the sidebar brand chip. */}
-          <span className="inline-flex shrink-0 items-center rounded-[var(--r-md)] bg-white px-2.5 py-1.5">
-            <img
-              src="/McCormick-forchefs_1.webp"
-              alt="McCormick for Chefs"
-              className="block h-7 w-auto object-contain"
-            />
+          {/* Client text wordmark, echoing the sidebar lockup, set off from the
+              campaign title by a hairline divider. */}
+          <span
+            className="inline-flex shrink-0 items-center self-stretch border-r border-line-1 pr-4 text-[19px] font-[800] leading-none tracking-[-0.03em] text-hi"
+            aria-label="Northline Pro Tools"
+          >
+            Northline
           </span>
           <div>
             <h1 className="whitespace-nowrap text-[17px] font-bold tracking-[-0.01em] text-hi">
-              Spices Campaign Overview
+              Pro Contractor Launch
             </h1>
-            <p className="mt-1 flex items-center text-[12.5px] text-faint">
-              McCormick for Chefs, US Foodservice
+            <p className="mt-1 flex flex-wrap items-center lg:flex-nowrap lg:whitespace-nowrap text-[12.5px] text-faint">
+              US Trade and Contractor
               <span className="mx-1.5 text-dim" aria-hidden="true">
                 &middot;
               </span>
@@ -189,7 +188,7 @@ export function TopBar({ window, onWindowChange }: TopBarProps) {
             <LastUpdated />
             {/* The breathing "live" dot lives only on the last-updated stamp
                 (rule 6), so this pill is text and border only. */}
-            <span className="rounded-full border border-[color-mix(in_srgb,var(--warn)_40%,transparent)] bg-warn-soft px-3 py-1 text-[11.5px] font-semibold text-[#F5C36B]">
+            <span className="lg:shrink-0 lg:whitespace-nowrap rounded-full border border-[color-mix(in_srgb,var(--warn)_40%,transparent)] bg-warn-soft px-3 py-1 text-[11.5px] font-semibold text-[#F5C36B]">
               Sample data, for demonstration
             </span>
           </div>
@@ -201,7 +200,7 @@ export function TopBar({ window, onWindowChange }: TopBarProps) {
             }}
             aria-hidden="true"
           >
-            MS
+            NL
           </span>
         </div>
       </div>

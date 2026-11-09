@@ -1,16 +1,17 @@
 /*
-  Mock flight data for the McCormick for Chefs demo dashboard.
+  Mock flight data for the Northline Pro Tools demo dashboard.
   Front-end only. Every value on screen originates here. Nothing is fetched.
 
-  This represents the FY26 US Spices "house of blends" multibrand campaign for
-  McCormick for Chefs, US foodservice. Priority blends in scope are Grill Mates
-  Montreal Steak Seasoning, Culinary Everything Bagel Seasoning, Lawry's Seasoned
-  Salt, and OLD BAY. The audience is independent restaurant operators, 1 to 19
-  units, in Bar & Grill, Mexican, and Italian concepts.
+  This represents the "Pro Contractor Launch" campaign for Northline Pro Tools,
+  US Trade and Contractor. Priority products in scope are the Northline 20V Impact
+  Driver Kit, ProSeries Cable Stripper, ThermaSeal Pipe Press, and the Northline
+  Jobsite Radio. The audience is independent contractors and small trade firms,
+  1 to 25 employees, in electrical, plumbing, and HVAC.
 
   This is the bull case: execution going well. Every trend moves up and to the
   right, conversion is healthy at each step, and spend pacing is efficient. The
-  numbers are tuned to a believable best-case, never fantastical.
+  numbers are tuned to a believable best case for B2B trade media, never
+  fantastical.
 
   The dataset supports three reporting windows: the full flight to date (default),
   the last 30 days, and the last 7 days. The full-flight numbers are the source of
@@ -28,7 +29,7 @@ export interface Channel {
   cpm: number | null;
   /** Null for channels with no measured impressions (events, search). */
   impressions: number | null;
-  /** Click-through rate as a fraction (0.0061 = 0.61%). Null when N/A. */
+  /** Click-through rate as a fraction (0.0045 = 0.45%). Null when N/A. */
   ctr: number | null;
   clicks: number | null;
   qualifiedActions: number | null;
@@ -47,13 +48,13 @@ export interface Delta {
 
 export interface WindowTotals {
   totalImpressions: number;
-  blendedCpm: number;
+  avgCpm: number;
   engagedSessions: number;
   qualifiedActions: number;
   costPerAction: number;
   deltas: {
     impressions: Delta;
-    blendedCpm: Delta;
+    avgCpm: Delta;
     engagedSessions: Delta;
     qualifiedActions: Delta;
   };
@@ -86,78 +87,80 @@ export interface WindowData {
 
 /*
   The Media Spend vs Budget tile is window-independent: it always reflects the full
-  flight. 450,000 delivered of a 700,000 budget is 64 percent delivered, pacing
-  efficiently under plan. The total sits inside the RFP's 600,000 to 800,000 band.
+  flight. 422,400 delivered of a 640,000 budget is 66 percent delivered, pacing
+  efficiently just under the 69 percent on-pace marker.
 */
 export const budget = {
-  spent: 450000,
-  total: 700000,
-  deliveredPct: 0.64,
-  onPacePct: 0.67,
+  spent: 422400,
+  total: 640000,
+  deliveredPct: 422400 / 640000,
+  onPacePct: 0.69,
 };
 
 /*
-  Full-flight channel rows for the Spices foodservice media mix. Every other window
-  is derived from these. Channel spends sum to the delivered total (450,000).
+  Full-flight channel rows for the trade and contractor media mix. Every other
+  window is derived from these. Channel spends sum to the delivered total
+  (422,400). Impressions are spend / CPM * 1000 and clicks are impressions * CTR,
+  so each row is self-consistent.
 */
 const baseChannels: Channel[] = [
   {
-    name: "Distributor Media",
-    spend: 143000,
-    cpm: 18,
-    impressions: 7944444,
-    ctr: 0.005,
-    clicks: 39722,
-    qualifiedActions: 1625,
+    name: "Dealer and Distributor Media",
+    spend: 128000,
+    cpm: 24,
+    impressions: 5333333,
+    ctr: 0.0045,
+    clicks: 24000,
+    qualifiedActions: 1540,
   },
   {
     name: "Trade Publications",
-    spend: 20000,
-    cpm: 30,
-    impressions: 666667,
+    spend: 22000,
+    cpm: 44,
+    impressions: 500000,
     ctr: null,
     clicks: null,
     qualifiedActions: null,
   },
   {
     name: "Programmatic",
-    spend: 104000,
-    cpm: 14,
-    impressions: 7428571,
-    ctr: 0.0042,
+    spend: 92000,
+    cpm: 12,
+    impressions: 7666667,
+    ctr: 0.0038,
+    clicks: 29133,
+    qualifiedActions: 1010,
+  },
+  {
+    name: "Paid Social (jobsite content)",
+    spend: 66000,
+    cpm: 11,
+    impressions: 6000000,
+    ctr: 0.0052,
     clicks: 31200,
-    qualifiedActions: 1170,
+    qualifiedActions: 905,
   },
   {
-    name: "Paid Social (chef content)",
-    spend: 78000,
-    cpm: 16,
-    impressions: 4875000,
-    ctr: 0.006,
-    clicks: 29250,
-    qualifiedActions: 1105,
-  },
-  {
-    name: "Influencer",
-    spend: 46000,
-    cpm: 22,
-    impressions: 2090909,
+    name: "Influencer (trade creators)",
+    spend: 38400,
+    cpm: 26,
+    impressions: 1476923,
     ctr: null,
     clicks: null,
     qualifiedActions: null,
   },
   {
-    name: "Paid Search & Social",
-    spend: 33000,
+    name: "Paid Search and Social",
+    spend: 34000,
     cpm: null,
     impressions: null,
     ctr: null,
-    clicks: 17160,
-    qualifiedActions: 1320,
+    clicks: 13600,
+    qualifiedActions: 1165,
   },
   {
-    name: "Events & Sponsorship",
-    spend: 26000,
+    name: "Trade Shows and Sponsorship",
+    spend: 42000,
     cpm: null,
     impressions: null,
     ctr: null,
@@ -210,8 +213,8 @@ function deriveChannels(spendFactors: number[], qaBoost: number): Channel[] {
 }
 
 /*
-  Aggregate a channel set the way the dashboard reports it. Blended CPM is total
-  impression-channel spend over total impressions; blended CTR is measured only
+  Aggregate a channel set the way the dashboard reports it. Average CPM is total
+  impression-channel spend over total impressions; average CTR is measured only
   across channels that carry clickable, impression-served inventory; cost per
   action is the spend of channels that drive qualified actions over those actions.
 */
@@ -222,14 +225,14 @@ export function channelTotals(channels: Channel[]) {
   const impressionSpend = channels
     .filter((c) => c.impressions !== null)
     .reduce((s, c) => s + c.spend, 0);
-  const blendedCpm = impressions ? (impressionSpend / impressions) * 1000 : 0;
+  const avgCpm = impressions ? (impressionSpend / impressions) * 1000 : 0;
 
   const clickable = channels.filter((c) => c.ctr !== null);
   const clickableImpressions = clickable.reduce(
     (s, c) => s + (c.impressions ?? 0),
     0,
   );
-  const blendedCtr = clickableImpressions
+  const avgCtr = clickableImpressions
     ? clickable.reduce((s, c) => s + (c.clicks ?? 0), 0) / clickableImpressions
     : 0;
 
@@ -247,8 +250,8 @@ export function channelTotals(channels: Channel[]) {
   return {
     spend,
     impressions,
-    blendedCpm,
-    blendedCtr,
+    avgCpm,
+    avgCtr,
     clicks,
     qualifiedActions,
     costPerAction,
@@ -282,13 +285,15 @@ interface ResponseDef {
 
 /*
   The three digital response channels plotted in the trend chart. Programmatic is
-  the primary volume line; Paid Search & Social is the efficient standout, growing
-  fastest with a compounding curve while converting at the lowest cost per action.
+  the primary volume line; Paid Search and Social is the efficient standout,
+  growing fastest with a compounding curve while converting at the lowest cost per
+  action. Spend and qualified actions match the channel rows above; search
+  impressions (not carried in the table) assume a 3.2 percent search CTR.
 */
 const RESPONSE_DEFS: ResponseDef[] = [
-  { name: "Programmatic", colorKey: "s1", spend: 104000, impressions: 7428571, qa: 1170, growth: 0.13, curve: 0.004 },
-  { name: "Paid Social (chef content)", colorKey: "s2", spend: 78000, impressions: 4875000, qa: 1105, growth: 0.1, curve: 0.003 },
-  { name: "Paid Search & Social", colorKey: "s3", spend: 33000, impressions: 462000, qa: 1320, growth: 0.09, curve: 0.016 },
+  { name: "Programmatic", colorKey: "s1", spend: 92000, impressions: 7666667, qa: 1010, growth: 0.13, curve: 0.004 },
+  { name: "Paid Social (jobsite content)", colorKey: "s2", spend: 66000, impressions: 6000000, qa: 905, growth: 0.1, curve: 0.003 },
+  { name: "Paid Search and Social", colorKey: "s3", spend: 34000, impressions: 425000, qa: 1165, growth: 0.09, curve: 0.016 },
 ];
 
 function buildChannelSeries(
@@ -336,12 +341,12 @@ const windowDefs: WindowDef[] = [
     label: "Full flight to date",
     spendFactors: [1, 1, 1, 1, 1, 1, 1],
     qaBoost: 1,
-    engagedSessions: 34000,
+    engagedSessions: 30500,
     deltas: {
-      impressions: { value: 0.142 },
-      blendedCpm: { value: -0.045, lowerIsBetter: true },
-      engagedSessions: { value: 0.186 },
-      qualifiedActions: { value: 0.224 },
+      impressions: { value: 0.138 },
+      avgCpm: { value: -0.041, lowerIsBetter: true },
+      engagedSessions: { value: 0.172 },
+      qualifiedActions: { value: 0.211 },
     },
     series: { count: 12, start: "2026-04-06", stepDays: 7, factor: 1 },
   },
@@ -350,12 +355,12 @@ const windowDefs: WindowDef[] = [
     label: "Last 30 days",
     spendFactors: [0.5, 0.52, 0.52, 0.51, 0.5, 0.55, 0.5],
     qaBoost: 1.04,
-    engagedSessions: 17600,
+    engagedSessions: 15900,
     deltas: {
-      impressions: { value: 0.09 },
-      blendedCpm: { value: -0.025, lowerIsBetter: true },
-      engagedSessions: { value: 0.12 },
-      qualifiedActions: { value: 0.15 },
+      impressions: { value: 0.086 },
+      avgCpm: { value: -0.022, lowerIsBetter: true },
+      engagedSessions: { value: 0.114 },
+      qualifiedActions: { value: 0.143 },
     },
     series: { count: 30, start: "2026-05-25", stepDays: 1, factor: 0.52 },
   },
@@ -364,12 +369,12 @@ const windowDefs: WindowDef[] = [
     label: "Last 7 days",
     spendFactors: [0.13, 0.135, 0.14, 0.13, 0.13, 0.16, 0.13],
     qaBoost: 1.06,
-    engagedSessions: 4600,
+    engagedSessions: 4100,
     deltas: {
-      impressions: { value: 0.05 },
-      blendedCpm: { value: -0.012, lowerIsBetter: true },
-      engagedSessions: { value: 0.07 },
-      qualifiedActions: { value: 0.09 },
+      impressions: { value: 0.048 },
+      avgCpm: { value: -0.011, lowerIsBetter: true },
+      engagedSessions: { value: 0.066 },
+      qualifiedActions: { value: 0.084 },
     },
     series: { count: 7, start: "2026-06-17", stepDays: 1, factor: 0.135 },
   },
@@ -388,7 +393,7 @@ function buildWindow(def: WindowDef): WindowData {
 
   const totals: WindowTotals = {
     totalImpressions: agg.impressions,
-    blendedCpm: agg.blendedCpm,
+    avgCpm: agg.avgCpm,
     engagedSessions: def.engagedSessions,
     qualifiedActions: agg.qualifiedActions,
     costPerAction: agg.costPerAction,
@@ -417,27 +422,27 @@ export function getWindowData(key: WindowKey): WindowData {
 export const defaultWindow: WindowKey = "flight";
 
 /*
-  Headline campaign-objective metrics, tracking toward RFP targets. Both are
-  flight-level and framed as in-flight progress, not final outcomes. EA growth is
-  estimated equivalent units against the 58,000 EA campaign target; operator
-  consideration tracks toward the goal of 5 percent of existing operators buying
-  one more blend.
+  Headline campaign-objective metrics, tracking toward campaign targets. Both are
+  flight-level and framed as in-flight progress, not final outcomes. New dealer
+  accounts counts trade accounts opened with Northline dealers against a 1,200
+  account target; contractor consideration tracks toward the goal of 6 percent of
+  in-audience contractors naming Northline on their next tool purchase.
 */
-export const eaGrowth = {
-  current: 41200,
-  target: 58000,
+export const dealerAccounts = {
+  current: 820,
+  target: 1200,
 };
 
-export const operatorConsideration = {
-  current: 0.032,
-  target: 0.05,
+export const contractorConsideration = {
+  current: 0.041,
+  target: 0.06,
 };
 
 /*
-  Operator pipeline funnel. Flight-level. The full path from impression to a
-  sales-qualified operator opportunity handed to a distributor or rep. Mid-funnel
-  and late-funnel conversion are strong; the values are consistent with the flight
-  totals (impressions, engaged operators, qualified actions).
+  Contractor pipeline funnel. Flight-level. The full path from impression to a
+  sales-qualified contractor opportunity handed to a dealer or rep. Impressions,
+  engaged contractors, and qualified actions are read straight from the full-flight
+  window, so the funnel always reconciles with the KPI strip and channel table.
 */
 export interface FunnelStage {
   label: string;
@@ -445,20 +450,22 @@ export interface FunnelStage {
   value: number;
 }
 
+const flightTotals = windows.flight.totals;
+
 export const funnelStages: FunnelStage[] = [
-  { label: "Impressions delivered", sub: "Total operator audience reached", value: 23005591 },
-  { label: "Engaged operators", sub: "Clicked through to site", value: 34000 },
-  { label: "Content & sample interactions", sub: "Recipes, spec sheets, samples", value: 12800 },
-  { label: "Qualified operator actions", sub: "Sample or contact requests", value: 5220 },
-  { label: "Sales-qualified operator opportunities", sub: "Handed to distributor or rep", value: 1279 },
+  { label: "Impressions delivered", sub: "Total contractor audience reached", value: flightTotals.totalImpressions },
+  { label: "Engaged contractors", sub: "Clicked through to site", value: flightTotals.engagedSessions },
+  { label: "Content and demo interactions", sub: "Spec sheets, install guides, product demos", value: 11400 },
+  { label: "Qualified contractor actions", sub: "Demo, sample, or rep requests", value: flightTotals.qualifiedActions },
+  { label: "Sales-qualified contractor opportunities", sub: "Handed to dealer or rep", value: 1130 },
 ];
 
 /*
   Publications. Flight-level breakdown of the Trade Publications line by title.
-  Trade Publications is reported in the channel table as a single line (20,000
-  spend across 666,667 impressions); this splits that buy across the category's
-  core foodservice operator titles. The split sums exactly to those Trade
-  Publications totals, so the parts equal the whole, and CPM is derived per title.
+  Trade Publications is reported in the channel table as a single line (22,000
+  spend across 500,000 impressions); this splits that buy across the category's
+  core trade titles. The split sums exactly to those Trade Publications totals, so
+  the parts equal the whole, and CPM is derived per title.
 */
 export interface Publication {
   title: string;
@@ -470,11 +477,11 @@ export interface Publication {
 
 const PUBLICATION_SPLIT: { title: string; spend: number; impressions: number }[] =
   [
-    { title: "Nation's Restaurant News", spend: 6000, impressions: 200000 },
-    { title: "Restaurant Business", spend: 4667, impressions: 153333 },
-    { title: "FoodService Director", spend: 3833, impressions: 123333 },
-    { title: "Flavor & The Menu", spend: 3167, impressions: 126667 },
-    { title: "Winsight Grocery Business", spend: 2333, impressions: 63334 },
+    { title: "Trade Pro Monthly", spend: 6600, impressions: 150000 },
+    { title: "Contractor Quarterly", spend: 5200, impressions: 112000 },
+    { title: "Jobsite Journal", spend: 4400, impressions: 110000 },
+    { title: "Mechanical Trades Review", spend: 3300, impressions: 68000 },
+    { title: "Field Electrician", spend: 2500, impressions: 60000 },
   ];
 
 export const publications: Publication[] = PUBLICATION_SPLIT.map((p) => ({
@@ -492,17 +499,17 @@ export const publicationsTotals = {
   spend: publicationsSpend,
   impressions: publicationsImpressions,
   titles: publications.length,
-  blendedCpm: (publicationsSpend / publicationsImpressions) * 1000,
+  avgCpm: (publicationsSpend / publicationsImpressions) * 1000,
 };
 
 /*
-  Response. Flight-level breakdown of operator conversion behavior. Qualified
-  operator actions are unpacked into the specific foodservice event types; the
-  counts sum exactly to the qualified-actions total carried by the funnel and the
-  channel table (5,220). The source view attributes those actions to the channels
-  that drove them (Distributor Media 1,625, Programmatic 1,170, Paid Social 1,105,
-  Paid Search & Social 1,320). Engaged operators and content interactions are read
-  from the funnel so the conversion path stays consistent.
+  Response. Flight-level breakdown of contractor conversion behavior. Qualified
+  contractor actions are unpacked into the specific trade event types; the counts
+  sum exactly to the qualified-actions total carried by the funnel and the channel
+  table (4,620). The source view attributes those actions to the channels that
+  drove them (Dealer and Distributor Media 1,540, Programmatic 1,010, Paid Social
+  905, Paid Search and Social 1,165). Engaged contractors and content interactions
+  are read from the funnel so the conversion path stays consistent.
 */
 export interface ResponseEvent {
   name: string;
@@ -510,11 +517,11 @@ export interface ResponseEvent {
 }
 
 export const responseEvents: ResponseEvent[] = [
-  { name: "Sample & spec requests", count: 1566 },
-  { name: "Distributor-locator clicks", count: 1305 },
-  { name: "McCormick for Chefs signups", count: 1018 },
-  { name: "Recipe & menu-spec downloads", count: 835 },
-  { name: "Rep contact requests", count: 496 },
+  { name: "Sample and demo requests", count: 1390 },
+  { name: "Dealer-locator clicks", count: 1155 },
+  { name: "Northline Pro signups", count: 905 },
+  { name: "Spec sheet and install guide downloads", count: 740 },
+  { name: "Rep contact requests", count: 430 },
 ];
 
 export interface ResponseSource {
@@ -523,10 +530,10 @@ export interface ResponseSource {
 }
 
 export const responseBySource: ResponseSource[] = [
-  { channel: "Distributor Media", actions: 1625 },
-  { channel: "Programmatic", actions: 1170 },
-  { channel: "Paid Social (chef content)", actions: 1105 },
-  { channel: "Paid Search & Social", actions: 1320 },
+  { channel: "Dealer and Distributor Media", actions: 1540 },
+  { channel: "Programmatic", actions: 1010 },
+  { channel: "Paid Social (jobsite content)", actions: 905 },
+  { channel: "Paid Search and Social", actions: 1165 },
 ];
 
 export const responseTotals = {

@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { printDate } from "../utils/format";
+import { BuiltByLine, PreparedByName } from "./PreparedBy";
 
 /*
   Print-only document furniture. None of this renders on screen (.print-only is
@@ -37,12 +38,10 @@ export function PrintHeader() {
   const date = usePrintDate();
   return (
     <div className="print-only print-header">
-      <img
-        src="/McCormick-forchefs_1.webp"
-        alt="McCormick for Chefs"
-        className="print-logo"
-      />
-      <span className="print-header-title">Spices Campaign Overview</span>
+      <span className="print-logo" aria-label="Northline Pro Tools">
+        Northline
+      </span>
+      <span className="print-header-title">Pro Contractor Launch</span>
       <span className="print-header-meta">
         <span className="print-header-date">{date}</span>
         <span className="print-sample-pill">Sample data, for demonstration</span>
@@ -55,7 +54,10 @@ export function PrintHeader() {
 export function PrintFooter() {
   return (
     <div className="print-only print-footer">
-      Prepared by Omnivore, sample data for demonstration
+      <p>
+        Prepared by <PreparedByName />, sample data for demonstration
+      </p>
+      <BuiltByLine className="print-footer-credit" />
     </div>
   );
 }

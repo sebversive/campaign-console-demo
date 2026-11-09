@@ -32,7 +32,7 @@ import { downloadCsv } from "../utils/csv";
 
 // Fixed analysis copy. Flight-level, independent of the active window.
 const TREND_ANALYSIS =
-  "All three digital response channels are compounding, not just holding. Programmatic carries the volume, Paid Social with chef content is scaling steadily, and Paid Search & Social is the standout, growing fastest while converting at a fraction of the cost of the larger channels. The shape of these curves is the real story: operator engagement and qualified actions are accelerating as the flight matures, which means the back half of the campaign is working harder per dollar than the front half. The clearest opportunity is to lean further into paid search and social, the chef-content placements, while that efficiency holds.";
+  "All three digital response channels are compounding, not just holding. Programmatic carries the volume, Paid Social with jobsite content is scaling steadily, and Paid Search and Social is the standout, growing fastest while converting at a fraction of the cost of the larger channels. The shape of these curves is the real story: contractor engagement and qualified actions are accelerating as the flight matures, which means the back half of the campaign is working harder per dollar than the front half. The clearest opportunity is to lean further into paid search and social, alongside the jobsite-content placements, while that efficiency holds.";
 
 /*
   Performance trend, rendered with ECharts. Three response channels plotted as
@@ -305,7 +305,7 @@ export function TrendChart({ window }: { window: WindowData }) {
       ]),
     );
     downloadCsv(
-      "spices-channel-trend.csv",
+      "northline-channel-trend.csv",
       ["Date", "Channel", "Spend", "Impressions", "Qualified actions"],
       rows,
     );

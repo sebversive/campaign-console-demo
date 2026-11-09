@@ -10,7 +10,7 @@ import { downloadCsv } from "../utils/csv";
 
 // Fixed analysis copy. Flight-level, independent of the active window.
 const CHANNEL_ANALYSIS =
-  "Distributor Media is now the reach and volume foundation for the Spices multibrand campaign, the largest single line and the closest media touch to where operators actually order, carrying the heaviest qualified-action volume. Among the channels with a trackable response, Paid Search & Social delivers the lowest cost per qualified operator action by a wide margin, near $25 against roughly $70 to $90 for the larger channels, on about 7 percent of spend, leaving meaningful room to test increased investment. Trade Publications has been pared back to a minor brand-presence line, while Events, Sponsorship, and Influencer build relationship and sampling activity that this clickstream view does not capture directly.";
+  "Dealer and Distributor Media is the reach and volume foundation for the Pro Contractor Launch, the largest single line and the closest media touch to where contractors actually buy, carrying the heaviest qualified-action volume. Among the channels with a trackable response, Paid Search and Social delivers the lowest cost per qualified contractor action by a wide margin, near $29 against roughly $73 to $91 for the larger channels, on about 8 percent of spend, leaving meaningful room to test increased investment. Trade Publications holds a focused brand-presence role, while Trade Shows, Sponsorship, and trade-creator Influencer work build relationships and hands-on demo activity that this clickstream view does not capture directly.";
 
 const cardVariant = {
   hidden: { opacity: 0, y: 8 },
@@ -30,13 +30,13 @@ const cardVariant = {
   grays. These resolve as CSS color-mix in the inline style at render.
 */
 const DOT_COLORS: Record<string, string> = {
-  "Distributor Media": "color-mix(in srgb, var(--s6) 55%, var(--text-0))",
+  "Dealer and Distributor Media": "color-mix(in srgb, var(--s6) 55%, var(--text-0))",
   "Trade Publications": "color-mix(in srgb, var(--s6) 78%, var(--text-0))",
   Programmatic: "var(--s6)",
-  "Paid Social (chef content)": "color-mix(in srgb, var(--s6) 82%, var(--text-3))",
-  Influencer: "color-mix(in srgb, var(--s6) 58%, var(--text-3))",
-  "Paid Search & Social": "color-mix(in srgb, var(--s6) 70%, var(--text-3))",
-  "Events & Sponsorship": "color-mix(in srgb, var(--s6) 38%, var(--text-3))",
+  "Paid Social (jobsite content)": "color-mix(in srgb, var(--s6) 82%, var(--text-3))",
+  "Influencer (trade creators)": "color-mix(in srgb, var(--s6) 58%, var(--text-3))",
+  "Paid Search and Social": "color-mix(in srgb, var(--s6) 70%, var(--text-3))",
+  "Trade Shows and Sponsorship": "color-mix(in srgb, var(--s6) 38%, var(--text-3))",
 };
 
 type SortKey =
@@ -165,7 +165,7 @@ export function ChannelTable({ window }: { window: WindowData }) {
   // Column max drives the in-row spend micro-bars; the single largest is the top.
   const maxSpend = Math.max(0, ...window.channels.map((c) => c.spend));
 
-  // Export the channels exactly as currently sorted, with the blended totals row.
+  // Export the channels exactly as currently sorted, with the totals row.
   function handleExport() {
     const header = [
       "Channel",
@@ -189,12 +189,12 @@ export function ChannelTable({ window }: { window: WindowData }) {
       "Total",
       totals.spend,
       totals.impressions,
-      totals.blendedCpm,
-      totals.blendedCtr,
+      totals.avgCpm,
+      totals.avgCtr,
       totals.clicks,
       totals.qualifiedActions,
     ]);
-    downloadCsv(`spices-channels-${window.key}.csv`, header, body);
+    downloadCsv(`northline-channels-${window.key}.csv`, header, body);
   }
 
   return (
@@ -260,7 +260,7 @@ export function ChannelTable({ window }: { window: WindowData }) {
                       style={{ backgroundColor: DOT_COLORS[c.name] }}
                       aria-hidden="true"
                     />
-                    <span className="u-cell-key text-ink">{c.name}</span>
+                    <span className="u-cell-key whitespace-nowrap text-ink">{c.name}</span>
                   </div>
                 </td>
                 <SpendCell
@@ -294,10 +294,10 @@ export function ChannelTable({ window }: { window: WindowData }) {
               <Num>{moneyCompact(totals.spend)}</Num>
               <Num>{compact(totals.impressions)}</Num>
               <Num>
-                {money(totals.blendedCpm)}
-                <span className="ml-1 font-normal text-muted">blended</span>
+                {money(totals.avgCpm)}
+                <span className="ml-1 font-normal text-muted">avg</span>
               </Num>
-              <Num>{pct(totals.blendedCtr)}</Num>
+              <Num>{pct(totals.avgCtr)}</Num>
               <Num>{compact(totals.clicks)}</Num>
               <Num>{compact(totals.qualifiedActions)}</Num>
             </tr>

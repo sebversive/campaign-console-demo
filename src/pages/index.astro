@@ -10,9 +10,9 @@ import "@fontsource-variable/inter";
 import "../styles/global.css";
 import Dashboard from "../components/Dashboard";
 
-const title = "Flavor Solutions | Performance Dashboard";
+const title = "Campaign Console | White-label demo";
 const description =
-  "Campaign performance dashboard for McCormick Flavor Solutions.";
+  "Sample campaign measurement console built white-label by sebVERSIVE: channel performance, pipeline, publications, and goal attainment in one view.";
 ---
 
 <!doctype html>
@@ -47,12 +47,16 @@ const description =
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
 
-    {/* Open Graph, in case the link is ever shared. */}
+    {/* Open Graph and Twitter card, in case the link is ever shared. */}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
   </head>
   <body>
     <Dashboard client:load />

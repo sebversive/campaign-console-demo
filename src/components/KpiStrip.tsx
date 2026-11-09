@@ -1,5 +1,5 @@
 import type { Delta, WindowData } from "../data/flight";
-import { budget, eaGrowth, operatorConsideration } from "../data/flight";
+import { budget, dealerAccounts, contractorConsideration } from "../data/flight";
 import { money, moneyCompact, compact, pct, delta } from "../utils/format";
 import { useCountUp } from "../utils/useCountUp";
 import { DeltaUp, DeltaDown } from "./icons";
@@ -53,7 +53,7 @@ interface TileProps {
   context: string;
   delta: Delta;
   /*
-    One long label ("Qualified Operator Actions") is a hair too wide for the card
+    One long label ("Qualified Contractor Actions") is a hair too wide for the card
     at 1440px and would wrap. The eyebrow utility sets a 0.1em tracking; for that
     single tile we tighten it back via an inline letter-spacing (which overrides
     the utility) and hold it on one line. Left false, the tile is standard.
@@ -142,9 +142,11 @@ function ProgressTile({
 export function KpiStrip({ window }: { window: WindowData }) {
   const { totals } = window;
 
-  const eaPct = Math.round((eaGrowth.current / eaGrowth.target) * 100);
+  const accountsPct = Math.round(
+    (dealerAccounts.current / dealerAccounts.target) * 100,
+  );
   const considerationPct = Math.round(
-    (operatorConsideration.current / operatorConsideration.target) * 100,
+    (contractorConsideration.current / contractorConsideration.target) * 100,
   );
 
   // The KPI strip is the third beat of the power-on sequence: its cards rise and
@@ -172,14 +174,14 @@ export function KpiStrip({ window }: { window: WindowData }) {
         pulseTip
       />
       <KpiTile
-        label="Operator Reach"
+        label="Contractor Reach"
         value={totals.totalImpressions}
         format={compact}
         context="impressions delivered across channels"
         delta={totals.deltas.impressions}
       />
       <KpiTile
-        label="Qualified Operator Actions"
+        label="Qualified Contractor Actions"
         value={totals.qualifiedActions}
         format={compact}
         context={`${money(totals.costPerAction)} cost per action`}
@@ -187,21 +189,21 @@ export function KpiStrip({ window }: { window: WindowData }) {
         tightLabel
       />
       <ProgressTile
-        label="Estimated EA Growth"
-        value={eaGrowth.current}
+        label="New Dealer Accounts"
+        value={dealerAccounts.current}
         format={compact}
-        context={`tracking to ${compact(eaGrowth.target)} EA target`}
-        fillPct={eaPct}
+        context={`tracking to ${compact(dealerAccounts.target)} account target`}
+        fillPct={accountsPct}
         meterIndex={1}
       />
       <ProgressTile
-        label="Operator Consideration"
-        value={operatorConsideration.current}
+        label="Contractor Consideration"
+        value={contractorConsideration.current}
         format={(v) => pct(v, 1)}
         context={`tracking to ${pct(
-          operatorConsideration.target,
+          contractorConsideration.target,
           0,
-        )} repeat-blend goal`}
+        )} consideration goal`}
         fillPct={considerationPct}
         meterIndex={2}
       />

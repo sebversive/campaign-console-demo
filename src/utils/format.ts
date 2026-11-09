@@ -118,4 +118,4 @@ export function dateShort(iso: string): string {
 }
 
 /** Placeholder shown for metrics that do not apply to a given channel. */
-export const NA = "—";
+export const NA = "n/a";

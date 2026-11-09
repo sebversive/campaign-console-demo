@@ -28,7 +28,7 @@ import { downloadCsv } from "../utils/csv";
 
 /*
   Publications section. Drills the single Trade Publications line into its per-title
-  buy across the category's core foodservice operator titles. The titles sum exactly
+  buy across the category's core trade titles. The titles sum exactly
   to the Trade Publications totals in the channel table. Slate-blue bars rank titles
   by spend; the most efficient title by CPM is the single red highlight.
 */
@@ -50,7 +50,7 @@ const cardVariant = {
 };
 
 const PUBLICATIONS_ANALYSIS =
-  "Trade publications are often reported as a single line, but the renewal decision happens title by title. Breaking the buy across the category's core operator titles shows where reach is concentrated and which titles are carrying the Spices brand-presence load most efficiently. This is the view that informs which placements to renew and where to negotiate harder in the next flight.";
+  "Trade publications are often reported as a single line, but the renewal decision happens title by title. Breaking the buy across the category's core trade titles shows where reach is concentrated and which titles are carrying the Northline brand-presence load most efficiently. This is the view that informs which placements to renew and where to negotiate harder in the next flight.";
 
 const ranked = [...publications].sort((a, b) => b.spend - a.spend);
 const efficientTitle = publications.reduce((m, p) => (p.cpm < m.cpm ? p : m)).title;
@@ -67,11 +67,11 @@ function handleExport() {
     "Total",
     publicationsTotals.spend,
     publicationsTotals.impressions,
-    publicationsTotals.blendedCpm.toFixed(2),
+    publicationsTotals.avgCpm.toFixed(2),
     "1.0000",
   ]);
   downloadCsv(
-    "spices-publications.csv",
+    "northline-publications.csv",
     ["Title", "Spend", "Circulation", "CPM", "Share of print"],
     body,
   );
@@ -169,7 +169,7 @@ function DetailTable() {
             return (
               <tr key={p.title} className="border-b border-line-0">
                 <td className="u-cell-key px-6 text-ink">
-                  <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
                     {p.title}
                     {/* Rule 5: the efficiency standout carries a rank chip, not a
                         color-only signal. */}
@@ -222,8 +222,8 @@ function DetailTable() {
               {compact(publicationsTotals.impressions)}
             </td>
             <td className="u-num pl-4 pr-5 text-right">
-              {money(publicationsTotals.blendedCpm)}
-              <span className="ml-1 font-normal text-muted">blended</span>
+              {money(publicationsTotals.avgCpm)}
+              <span className="ml-1 font-normal text-muted">avg</span>
             </td>
             <td className="u-num pl-4 pr-5 text-right">100%</td>
           </tr>
@@ -264,13 +264,13 @@ export function PublicationsView() {
           <StatTile
             label="Titles"
             value={String(publicationsTotals.titles)}
-            context="core foodservice publications"
+            context="core trade publications"
           />
         </motion.div>
         <motion.div variants={tileVariant}>
           <StatTile
-            label="Blended Print CPM"
-            value={money(publicationsTotals.blendedCpm)}
+            label="Average Print CPM"
+            value={money(publicationsTotals.avgCpm)}
             context="cost per thousand reached"
           />
         </motion.div>
