@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { motion, MotionConfig } from "motion/react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
+import { SectionSwitcher } from "./SectionSwitcher";
 import { KpiStrip } from "./KpiStrip";
 import { ActionTypeBreakdown } from "./ActionTypeBreakdown";
 import { PipelineSankey } from "./PipelineSankey";
@@ -115,6 +116,8 @@ export default function Dashboard() {
         {/* Print-only masthead (page one) and the on-screen top bar. */}
         <PrintHeader />
         <TopBar window={windowKey} onWindowChange={setWindowKey} />
+        {/* Phone-only (under 640px) sticky section switcher and bottom sheet. */}
+        <SectionSwitcher />
 
         <main className="app-content mx-auto max-w-[1280px] space-y-12 px-8 py-8">
           {/* 1. Headline KPIs. */}

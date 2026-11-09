@@ -723,6 +723,90 @@ html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(12) {
 
 /*
   ===========================================================================
+  Phone section switcher and bottom sheet (SectionSwitcher.tsx).
+
+  Hidden by default, so desktop and tablet never render them; the under-640px
+  block at the end of the mobile layer turns them on. The sheet slides on
+  transform only; visibility flips instantly on open and after the 220ms slide on
+  close, which keeps the closed sheet out of the tab order and accessibility tree.
+  Under reduced motion the global block drops the transform transition, so the
+  sheet simply appears.
+  ===========================================================================
+*/
+.section-switcher,
+.section-sheet,
+.section-sheet-backdrop {
+  display: none;
+}
+.section-switcher {
+  position: sticky;
+  z-index: 19;
+  padding: 8px 1rem;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--line-0);
+}
+.section-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--void) 64%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  touch-action: none;
+  transition:
+    opacity 220ms var(--ease-out),
+    visibility 0s linear 220ms;
+}
+.section-sheet-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 220ms var(--ease-out),
+    visibility 0s;
+}
+.section-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  flex-direction: column;
+  max-height: 60vh;
+  background: var(--surface-2);
+  border: 1px solid var(--line-1);
+  border-bottom: none;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: var(--shadow-3);
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 220ms var(--ease-out),
+    visibility 0s linear 220ms;
+}
+.section-sheet.is-open {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 220ms var(--ease-out),
+    visibility 0s;
+}
+/* The header is the swipe-to-dismiss zone, so it must not start a page pan. */
+.section-sheet-head {
+  touch-action: none;
+  cursor: grab;
+}
+.section-sheet-list {
+  position: relative; /* offsetParent for centering the current row on open */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+/*
+  ===========================================================================
   Mobile defensive layer.
 
   Everything below this line lives EXCLUSIVELY inside max-width media queries.
@@ -834,6 +918,39 @@ html.js:not(.calm) [data-reveal-group].is-in > *:nth-child(12) {
   }
   .chart-toolbar-controls {
     flex-wrap: wrap;
+  }
+}
+
+/*
+  Phones (under 640px): the horizontally scrolling rail strip gives way to the
+  sticky section switcher and its bottom sheet. 640 to 768px keeps the strip.
+  The wrapped top bar is too tall to pin on a phone, so it scrolls away with the
+  page and the switcher is the only sticky chrome, pinned at the top safe-area
+  inset (non-zero in standalone mode and on notched devices in landscape).
+*/
+@media (max-width: 639.98px) {
+  .app-sidebar {
+    display: none;
+  }
+  .topbar-glass {
+    position: static;
+  }
+  .section-switcher {
+    display: block;
+    top: env(safe-area-inset-top, 0px);
+  }
+  .section-sheet-backdrop {
+    display: block;
+  }
+  .section-sheet {
+    display: flex;
+  }
+
+  /* Jump targets land just below the pinned switcher: --chrome-h is its bottom
+     edge (safe-area inset plus its height, measured by SectionSwitcher), plus a
+     small gap. */
+  .app-content [id] {
+    scroll-margin-top: calc(var(--chrome-h, 0px) + 12px);
   }
 }
 

@@ -21,14 +21,16 @@ import { BuiltByLine, PreparedByName } from "./PreparedBy";
   --rail-w token, consumed here and by the content offset in Dashboard.
 */
 
-interface NavItem {
+export interface NavItem {
   id: string;
   label: string;
   Icon: (props: { className?: string }) => React.JSX.Element;
   interactive: boolean;
 }
 
-const MAIN_ITEMS: NavItem[] = [
+/* Exported so the phone section switcher (SectionSwitcher) lists exactly the same
+   sections, in the same order, as this rail. */
+export const MAIN_ITEMS: NavItem[] = [
   { id: "overview", label: "Overview", Icon: OverviewIcon, interactive: true },
   { id: "pipeline", label: "Pipeline", Icon: FlowIcon, interactive: true },
   { id: "channels", label: "Channels", Icon: ChannelsIcon, interactive: true },
@@ -36,7 +38,7 @@ const MAIN_ITEMS: NavItem[] = [
   { id: "response", label: "Response", Icon: ResponseIcon, interactive: true },
 ];
 
-const VIZ_ITEMS: NavItem[] = [
+export const VIZ_ITEMS: NavItem[] = [
   { id: "viz-radar", label: "Channel Radar", Icon: RadarIcon, interactive: true },
   { id: "viz-gauges", label: "Goal Gauges", Icon: GaugeIcon, interactive: true },
   { id: "viz-heatmap", label: "Engagement Heatmap", Icon: GridIcon, interactive: true },
